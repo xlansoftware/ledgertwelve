@@ -7,7 +7,10 @@
 	"runArgs": [
 		"--device", "/dev/fuse",
 		"--cap-add", "SYS_ADMIN"
-	]
+	],
+	"features": {
+		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+	}
 	// "features": {
 	// 	"ghcr.io/devcontainers/features/docker-in-docker:3": {}
 	// }
