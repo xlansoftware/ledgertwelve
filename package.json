@@ -4,7 +4,6 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "pi": "pi",
     "pi:frontend": "agentignore run --source /workspaces/ledgertwelve/frontend pi",
     "pi:backend": "agentignore run --source /workspaces/ledgertwelve/backend pi",
     "dev:backend": "dotnet run --project backend/ledger12.API",
@@ -21,7 +20,6 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "@earendil-works/pi-coding-agent": "*",
     "@xlansoftware/agentignore": "^0.4.3",
     "concurrently": "^9.2.1"
   }

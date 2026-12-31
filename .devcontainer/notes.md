@@ -23,3 +23,7 @@ docker run --rm -v ./ledger12data:/source -v ledger12data:/data busybox cp -fv /
 ```bash
 sudo apt install sqlite3
 ```
+
+```
+curl -fsSL https://vite.plus | bash
+```
