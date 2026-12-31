@@ -41,6 +41,21 @@ type LabelProps = PieLabelRenderProps & {
   payload?: ChartDatum;
 };
 
+/**
+ * Turns a category name into a CSS identifier.
+ *
+ * Chart config keys are emitted as `--color-<key>` custom properties, so they
+ * must not contain characters like spaces or slashes (category names do).
+ */
+function toCssKey(name: string): string {
+  const key = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return key === "" ? "series" : key;
+}
+
 function renderIconLabel({
   cx,
   cy,
@@ -164,7 +179,7 @@ export function InsightComponent({
     () =>
       Object.fromEntries(
         chartData.map((item) => [
-          item.name,
+          toCssKey(item.name),
           {
             label: item.name,
             color: item.fill,
