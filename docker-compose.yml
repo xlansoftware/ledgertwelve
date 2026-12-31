@@ -30,19 +30,6 @@ services:
     volumes:
       - ledger12data:/data
 
-  migration:
-    build:
-      context: ./backend
-      dockerfile: ledger12.MigrateFromLedger11/Dockerfile
-    profiles:
-      - migration
-    environment:
-      - ConnectionStrings__AppDbContextConnection=Data Source=/data/ledger12.db
-    volumes:
-      - ledger12data:/data
-      - ./ledger11data:/ledger11data
-    restart: no
-
 volumes:
   ledger12data:
     external: true
