@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "vite-plus/test";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { http, HttpResponse } from "msw";
 import { server } from "@/test-setup";
@@ -74,8 +74,24 @@ beforeEach(() => {
   // Seed categories so they're available
   useCategoriesStore.setState({
     categories: [
-      { id: "cat_1", name: "Groceries", recurring: false, color: "#fde68a", icon: "shopping-cart", createdAt: "2026-01-01T00:00:00Z", order: 1 },
-      { id: "cat_2", name: "Pets", recurring: false, color: "#4d22b2", icon: "heart", createdAt: "2026-01-01T00:00:00Z", order: 2 },
+      {
+        id: "cat_1",
+        name: "Groceries",
+        recurring: false,
+        color: "#fde68a",
+        icon: "shopping-cart",
+        createdAt: "2026-01-01T00:00:00Z",
+        order: 1,
+      },
+      {
+        id: "cat_2",
+        name: "Pets",
+        recurring: false,
+        color: "#4d22b2",
+        icon: "heart",
+        createdAt: "2026-01-01T00:00:00Z",
+        order: 2,
+      },
     ],
     isLoading: false,
     error: null,
@@ -238,10 +254,7 @@ describe("EditTransactionPage", () => {
     // Override PUT to return 500
     server.use(
       http.put("/api/v1/transactions/:transactionId", () => {
-        return HttpResponse.json(
-          { error: "Failed to update transaction" },
-          { status: 500 },
-        );
+        return HttpResponse.json({ error: "Failed to update transaction" }, { status: 500 });
       }),
     );
 
@@ -259,9 +272,7 @@ describe("EditTransactionPage", () => {
       expect(screen.getByTestId("save-error")).toBeInTheDocument();
     });
 
-    expect(screen.getByTestId("save-error")).toHaveTextContent(
-      "Failed to update transaction",
-    );
+    expect(screen.getByTestId("save-error")).toHaveTextContent("Failed to update transaction");
 
     // Form should still be populated (user can retry)
     expect(screen.getByLabelText("Amount")).toHaveValue(-42.5);
@@ -273,10 +284,7 @@ describe("EditTransactionPage", () => {
   it('shows "Transaction not found" when 404 is returned', async () => {
     server.use(
       http.get("/api/v1/transactions/:transactionId", () => {
-        return HttpResponse.json(
-          { error: "Transaction not found" },
-          { status: 404 },
-        );
+        return HttpResponse.json({ error: "Transaction not found" }, { status: 404 });
       }),
     );
 
@@ -300,9 +308,7 @@ describe("EditTransactionPage", () => {
     renderWithRouter("tx_test");
 
     await waitFor(() => {
-      expect(
-        screen.getByPlaceholderText("Select category…"),
-      ).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("Select category…")).toBeInTheDocument();
     });
   });
 });

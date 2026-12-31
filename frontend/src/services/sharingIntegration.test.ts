@@ -12,10 +12,10 @@
 // Relies on the test-setup to seed the initial session for user A.
 // ---------------------------------------------------------------------------
 
-import { describe, expect, it } from "vitest"
-import { login, logout } from "./authService"
-import { getBooks, createBook, addGlobalShare } from "./booksService"
-import type { BookDto } from "@/types"
+import { describe, expect, it } from "vite-plus/test";
+import { login, logout } from "./authService";
+import { getBooks, createBook, addGlobalShare } from "./booksService";
+import type { BookDto } from "@/types";
 
 describe("Sharing integration — book created by user A visible to user B", () => {
   // The test-setup seeds session as usr_1 (john@example.com).
@@ -29,14 +29,14 @@ describe("Sharing integration — book created by user A visible to user B", () 
     // mock's currentUser to the correct value.
     // ================================================================
 
-    await login({ email: "john@example.com", password: "secret-password" })
+    await login({ email: "john@example.com", password: "secret-password" });
 
     // Verify user A's initial books
-    const userABooksBefore = await getBooks()
-    expect(userABooksBefore.length).toBeGreaterThanOrEqual(2)
-    const userANamesBefore = userABooksBefore.map((b: BookDto) => b.name)
-    expect(userANamesBefore).toContain("Main")
-    expect(userANamesBefore).toContain("Vacation 2026")
+    const userABooksBefore = await getBooks();
+    expect(userABooksBefore.length).toBeGreaterThanOrEqual(2);
+    const userANamesBefore = userABooksBefore.map((b: BookDto) => b.name);
+    expect(userANamesBefore).toContain("Main");
+    expect(userANamesBefore).toContain("Vacation 2026");
 
     // ================================================================
     // Step 2 — Add user B (friend@example.com) as a global share
@@ -45,13 +45,13 @@ describe("Sharing integration — book created by user A visible to user B", () 
     // user A (both existing and future ones).
     // ================================================================
 
-    const shareResult = await addGlobalShare("friend@example.com")
+    const shareResult = await addGlobalShare("friend@example.com");
     expect(shareResult).toMatchObject({
       userId: "usr_2",
       email: "friend@example.com",
       affectedBooks: expect.any(Number),
-    })
-    expect(shareResult.affectedBooks).toBeGreaterThanOrEqual(2)
+    });
+    expect(shareResult.affectedBooks).toBeGreaterThanOrEqual(2);
 
     // ================================================================
     // Step 3 — User A creates a new book
@@ -61,55 +61,55 @@ describe("Sharing integration — book created by user A visible to user B", () 
     // The mock handler implements this logic.
     // ================================================================
 
-    const NEW_BOOK_NAME = "Shared Vacation Fund"
+    const NEW_BOOK_NAME = "Shared Vacation Fund";
     const createdBook = await createBook({
       name: NEW_BOOK_NAME,
       currency: "EUR",
-    })
-    expect(createdBook.name).toBe(NEW_BOOK_NAME)
-    expect(createdBook.ownerId).toBe("usr_1")
+    });
+    expect(createdBook.name).toBe(NEW_BOOK_NAME);
+    expect(createdBook.ownerId).toBe("usr_1");
 
     // Verify user A sees the new book
-    const userABooksAfter = await getBooks()
-    const userANamesAfter = userABooksAfter.map((b: BookDto) => b.name)
-    expect(userANamesAfter).toContain(NEW_BOOK_NAME)
+    const userABooksAfter = await getBooks();
+    const userANamesAfter = userABooksAfter.map((b: BookDto) => b.name);
+    expect(userANamesAfter).toContain(NEW_BOOK_NAME);
 
     // Verify the new book includes user B as a shared user
-    expect(createdBook.sharedWith).toBeDefined()
-    const sharedUserIds = createdBook.sharedWith!.map((s) => s.userId)
-    expect(sharedUserIds).toContain("usr_2")
+    expect(createdBook.sharedWith).toBeDefined();
+    const sharedUserIds = createdBook.sharedWith!.map((s) => s.userId);
+    expect(sharedUserIds).toContain("usr_2");
 
     // ================================================================
     // Step 4 — Logout user A and login as user B (friend@example.com)
     // ================================================================
 
-    await logout()
+    await logout();
     await login({
       email: "friend@example.com",
       password: "friend-password",
-    })
+    });
 
     // ================================================================
     // Step 5 — Verify user B sees the book that user A created
     // ================================================================
 
-    const userBBooks = await getBooks()
-    const userBNames = userBBooks.map((b: BookDto) => b.name)
+    const userBBooks = await getBooks();
+    const userBNames = userBBooks.map((b: BookDto) => b.name);
 
     // User B should see the newly created book (shared via auto-propagation)
-    expect(userBNames).toContain(NEW_BOOK_NAME)
+    expect(userBNames).toContain(NEW_BOOK_NAME);
 
     // User B should also see all of user A's other books (Main, Vacation 2026)
     // because the global share was applied to all owned books
-    expect(userBNames).toContain("Main")
-    expect(userBNames).toContain("Vacation 2026")
+    expect(userBNames).toContain("Main");
+    expect(userBNames).toContain("Vacation 2026");
 
     // Verify user B sees the book with correct ownership (still user A's book)
-    const sharedBook = userBBooks.find((b: BookDto) => b.name === NEW_BOOK_NAME)!
-    expect(sharedBook.ownerId).toBe("usr_1")
+    const sharedBook = userBBooks.find((b: BookDto) => b.name === NEW_BOOK_NAME)!;
+    expect(sharedBook.ownerId).toBe("usr_1");
 
     // Verify the book shows user B in its sharedWith
-    expect(sharedBook.sharedWith).toBeDefined()
-    expect(sharedBook.sharedWith!.some((s) => s.userId === "usr_2")).toBe(true)
-  })
-})
+    expect(sharedBook.sharedWith).toBeDefined();
+    expect(sharedBook.sharedWith!.some((s) => s.userId === "usr_2")).toBe(true);
+  });
+});

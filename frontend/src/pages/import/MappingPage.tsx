@@ -4,34 +4,28 @@
 // Users can adjust mappings with dropdowns.
 // ---------------------------------------------------------------------------
 
-import { useEffect, useState } from "react"
-import { useNavigate } from "react-router-dom"
-import { useImportStore } from "@/store/useImportStore"
-import { Button } from "@/components/ui/button"
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useImportStore } from "@/store/useImportStore";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/select";
 import {
   Select as BookSelect,
   SelectContent as BookSelectContent,
   SelectItem as BookSelectItem,
   SelectTrigger as BookSelectTrigger,
   SelectValue as BookSelectValue,
-} from "@/components/ui/select"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { useBooksStore } from "@/store"
-import { ArrowLeft, ArrowRight } from "lucide-react"
-import { convert } from "@/features/import/converter"
+} from "@/components/ui/select";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useBooksStore } from "@/store";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { convert } from "@/features/import/converter";
 
 // ---------------------------------------------------------------------------
 // Target field options per entity type
@@ -63,81 +57,81 @@ const TARGET_FIELDS: Record<string, { value: string; label: string; required: bo
     { value: "id", label: "ID (for upsert)", required: false },
   ],
   backup: [],
-}
+};
 
 // ---------------------------------------------------------------------------
 // MappingPage component
 // ---------------------------------------------------------------------------
 
 export default function MappingPage() {
-  const navigate = useNavigate()
-  const store = useImportStore()
-  const books = useBooksStore((s) => s.books)
-  const [localMapping, setLocalMapping] = useState<Record<string, string | null>>({})
-  const [validationError, setValidationError] = useState<string | null>(null)
+  const navigate = useNavigate();
+  const store = useImportStore();
+  const books = useBooksStore((s) => s.books);
+  const [localMapping, setLocalMapping] = useState<Record<string, string | null>>({});
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   // Initialize local mapping from store
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLocalMapping({ ...store.mapping })
-  }, [store.mapping])
+    // oxlint-disable-next-line react-hooks/set-state-in-effect
+    setLocalMapping({ ...store.mapping });
+  }, [store.mapping]);
 
-  const fileInfo = store.fileInfo
-  const entityType = store.entityType
+  const fileInfo = store.fileInfo;
+  const entityType = store.entityType;
 
   if (!fileInfo || !entityType || entityType === "backup") {
-    navigate("/import", { replace: true })
-    return null
+    navigate("/import", { replace: true });
+    return null;
   }
 
-  const fields = TARGET_FIELDS[entityType] || []
-  const usedFields = new Set(Object.values(localMapping).filter((v): v is string => v !== null))
+  const fields = TARGET_FIELDS[entityType] || [];
+  const usedFields = new Set(Object.values(localMapping).filter((v): v is string => v !== null));
 
   const handleFieldChange = (sourceCol: string, targetField: string | null) => {
     setLocalMapping((prev) => ({
       ...prev,
       [sourceCol]: targetField === "--ignore--" ? null : targetField,
-    }))
-    setValidationError(null)
-  }
+    }));
+    setValidationError(null);
+  };
 
   const handleConfirm = () => {
     // Validate: at least one column must be mapped
-    const mappedCount = Object.values(localMapping).filter((v) => v !== null).length
+    const mappedCount = Object.values(localMapping).filter((v) => v !== null).length;
     if (mappedCount === 0) {
-      setValidationError("At least one column must be mapped")
-      return
+      setValidationError("At least one column must be mapped");
+      return;
     }
 
     // Validate: required fields must be mapped
-    const requiredFields = fields.filter((f) => f.required).map((f) => f.value)
+    const requiredFields = fields.filter((f) => f.required).map((f) => f.value);
     for (const required of requiredFields) {
-      const hasMapping = Object.values(localMapping).includes(required)
+      const hasMapping = Object.values(localMapping).includes(required);
       if (!hasMapping) {
         setValidationError(
           `Required field "${fields.find((f) => f.value === required)?.label}" is not mapped`,
-        )
-        return
+        );
+        return;
       }
     }
 
-    store.setMapping(localMapping)
+    store.setMapping(localMapping);
 
     const { convertedRows } = convert(
       fileInfo.parsedRows,
       localMapping,
       entityType,
       store.invertAmount,
-    )
-    store.setConvertedRows(convertedRows)
+    );
+    store.setConvertedRows(convertedRows);
 
-    navigate("/import/preview")
-  }
+    navigate("/import/preview");
+  };
 
   // Preview values: show first 3 values for each column
   const getPreviewValues = (col: string): string[] => {
-    return fileInfo.parsedRows.slice(0, 3).map((row) => row[col] || "")
-  }
+    return fileInfo.parsedRows.slice(0, 3).map((row) => row[col] || "");
+  };
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
@@ -149,9 +143,7 @@ export default function MappingPage() {
           <span className="text-muted-foreground">File:</span>{" "}
           <span className="font-medium">{fileInfo.fileName}</span>
         </span>
-        <span className="text-muted-foreground">
-          {fileInfo.parsedRows.length} rows
-        </span>
+        <span className="text-muted-foreground">{fileInfo.parsedRows.length} rows</span>
       </div>
 
       {/* Book picker for transactions (fallback book) */}
@@ -164,10 +156,7 @@ export default function MappingPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <BookSelect
-              value={store.bookId ?? ""}
-              onValueChange={(val) => store.setBookId(val)}
-            >
+            <BookSelect value={store.bookId ?? ""} onValueChange={(val) => store.setBookId(val)}>
               <BookSelectTrigger className="w-full">
                 <BookSelectValue placeholder="Select a book…" />
               </BookSelectTrigger>
@@ -199,8 +188,8 @@ export default function MappingPage() {
         </div>
 
         {fileInfo.parsedColumns.map((col) => {
-          const currentMapping = localMapping[col] ?? null
-          const previewValues = getPreviewValues(col)
+          const currentMapping = localMapping[col] ?? null;
+          const previewValues = getPreviewValues(col);
 
           return (
             <div
@@ -217,11 +206,7 @@ export default function MappingPage() {
                 <div className="text-xs text-muted-foreground space-y-0.5">
                   {previewValues.map((val, i) => (
                     <div key={i} className="truncate max-w-[200px]" title={val}>
-                      {val || (
-                        <span className="italic text-muted-foreground/50">
-                          (empty)
-                        </span>
-                      )}
+                      {val || <span className="italic text-muted-foreground/50">(empty)</span>}
                     </div>
                   ))}
                 </div>
@@ -237,9 +222,7 @@ export default function MappingPage() {
                     <SelectValue placeholder="Ignore column" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="--ignore--">
-                      — Ignore column —
-                    </SelectItem>
+                    <SelectItem value="--ignore--">— Ignore column —</SelectItem>
                     {fields.map((field) => (
                       <SelectItem
                         key={field.value}
@@ -254,7 +237,7 @@ export default function MappingPage() {
                 </Select>
               </div>
             </div>
-          )
+          );
         })}
       </div>
 
@@ -277,5 +260,5 @@ export default function MappingPage() {
         </Button>
       </div>
     </div>
-  )
+  );
 }

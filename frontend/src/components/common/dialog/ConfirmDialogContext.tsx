@@ -65,7 +65,7 @@ export const ConfirmDialogProvider = ({ children }: { children: ReactNode }) => 
   );
 };
 
-// eslint-disable-next-line react-refresh/only-export-components
+// oxlint-disable-next-line react-refresh/only-export-components
 export const useConfirmDialog = () => {
   const ctx = useContext(ConfirmDialogContext);
   if (!ctx) throw new Error("useConfirmDialog must be used within ConfirmDialogProvider");

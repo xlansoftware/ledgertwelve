@@ -10,7 +10,7 @@ interface Props {
 }
 
 export default function CategoryEditor({ category }: Props) {
-  const updateCategory = useCategoriesStore((s) => s.updateCategory)
+  const updateCategory = useCategoriesStore((s) => s.updateCategory);
 
   const [local, setLocal] = useState<CategoryDto>(category);
   const [timeoutId, setTimeoutId] = useState<number | null>(null);
@@ -32,11 +32,11 @@ export default function CategoryEditor({ category }: Props) {
       }
     }, 500);
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react-hooks/set-state-in-effect
     setTimeoutId(id as unknown as number);
 
     return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [local]);
 
   return (

@@ -13,11 +13,11 @@ import CategoryEditor from "./CategoryEditor";
 import CategoryReplaceDialog from "./CategoryReplaceForm";
 
 export default function CategoriesPage() {
-  const categories = useCategoriesStore((s) => s.categories)
-  const createCategory = useCategoriesStore((s) => s.createCategory)
-  const deleteCategory = useCategoriesStore((s) => s.deleteCategory)
-  const reassignCategories = useCategoriesStore((s) => s.reassignCategories)
-  const reorderCategories = useCategoriesStore((s) => s.reorderCategories)
+  const categories = useCategoriesStore((s) => s.categories);
+  const createCategory = useCategoriesStore((s) => s.createCategory);
+  const deleteCategory = useCategoriesStore((s) => s.deleteCategory);
+  const reassignCategories = useCategoriesStore((s) => s.reassignCategories);
+  const reorderCategories = useCategoriesStore((s) => s.reorderCategories);
 
   const [order, setOrder] = useState<number[]>([]);
   const [beforeOrder, setBeforeOrder] = useState<number[]>([]);
@@ -25,7 +25,7 @@ export default function CategoriesPage() {
   const [reordering, setReordering] = useState(false);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react-hooks/set-state-in-effect
     setOrder(categories.map((_, index) => index));
   }, [categories]);
 
@@ -41,10 +41,10 @@ export default function CategoriesPage() {
     }
   };
 
-  const handleRemove = async (id: CategoryDto['id'], replaceWithId?: CategoryDto['id']) => {
+  const handleRemove = async (id: CategoryDto["id"], replaceWithId?: CategoryDto["id"]) => {
     try {
       if (replaceWithId) {
-        await reassignCategories({ fromCategoryName: id, toCategoryName: replaceWithId })
+        await reassignCategories({ fromCategoryName: id, toCategoryName: replaceWithId });
       }
       await deleteCategory(id);
       toast.success("Category removed");
@@ -85,10 +85,7 @@ export default function CategoriesPage() {
     if (index <= 0) return;
     setOrder((prev) => {
       const newOrder = [...prev];
-      [newOrder[index - 1], newOrder[index]] = [
-        newOrder[index],
-        newOrder[index - 1],
-      ];
+      [newOrder[index - 1], newOrder[index]] = [newOrder[index], newOrder[index - 1]];
       return newOrder;
     });
   };
@@ -97,10 +94,7 @@ export default function CategoriesPage() {
     if (index >= order.length - 1) return;
     setOrder((prev) => {
       const newOrder = [...prev];
-      [newOrder[index + 1], newOrder[index]] = [
-        newOrder[index],
-        newOrder[index + 1],
-      ];
+      [newOrder[index + 1], newOrder[index]] = [newOrder[index], newOrder[index + 1]];
       return newOrder;
     });
   };
@@ -139,11 +133,7 @@ export default function CategoriesPage() {
               >
                 {reordering && (
                   <div className="flex flex-row gap-4 items-center">
-                    <Button
-                      size="icon"
-                      onClick={() => moveUp(i)}
-                      disabled={i === 0}
-                    >
+                    <Button size="icon" onClick={() => moveUp(i)} disabled={i === 0}>
                       <ChevronUp />
                     </Button>
                     <Button

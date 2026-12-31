@@ -6,20 +6,20 @@
 //   useRefresh(targets) — React hook that calls refresh() once on mount
 // ---------------------------------------------------------------------------
 
-import { useEffect } from "react"
-import { useBooksStore, useCategoriesStore, useUsersStore, useTransactionsStore } from "@/store"
-import type { GetTransactionsParams } from "@/features/offline/interfaces/ITransactionsService"
+import { useEffect } from "react";
+import { useBooksStore, useCategoriesStore, useUsersStore, useTransactionsStore } from "@/store";
+import type { GetTransactionsParams } from "@/features/offline/interfaces/ITransactionsService";
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
 
 export type RefreshTargets = {
-  books?: boolean
-  transactions?: boolean
-  categories?: boolean
-  users?: boolean
-}
+  books?: boolean;
+  transactions?: boolean;
+  categories?: boolean;
+  users?: boolean;
+};
 
 // ---------------------------------------------------------------------------
 // refresh — imperative function
@@ -34,27 +34,27 @@ export type RefreshTargets = {
  * overloading the network.
  */
 export async function refresh(targets: RefreshTargets): Promise<void> {
-  const order: (keyof RefreshTargets)[] = ["books", "transactions", "categories", "users"]
+  const order: (keyof RefreshTargets)[] = ["books", "transactions", "categories", "users"];
 
   for (const key of order) {
-    if (!targets[key]) continue
+    if (!targets[key]) continue;
 
     try {
       switch (key) {
         case "books":
-          await useBooksStore.getState().fetchBooks()
-          break
+          await useBooksStore.getState().fetchBooks();
+          break;
         case "transactions": {
-          const lastParams: GetTransactionsParams = useTransactionsStore.getState().lastParams
-          await useTransactionsStore.getState().fetchTransactions(lastParams)
-          break
+          const lastParams: GetTransactionsParams = useTransactionsStore.getState().lastParams;
+          await useTransactionsStore.getState().fetchTransactions(lastParams);
+          break;
         }
         case "categories":
-          await useCategoriesStore.getState().fetchCategories()
-          break
+          await useCategoriesStore.getState().fetchCategories();
+          break;
         case "users":
-          await useUsersStore.getState().fetchUsers()
-          break
+          await useUsersStore.getState().fetchUsers();
+          break;
       }
     } catch {
       // Errors are swallowed — each store stores its own error state.
@@ -73,7 +73,7 @@ export async function refresh(targets: RefreshTargets): Promise<void> {
  */
 export function useRefresh(targets: RefreshTargets): void {
   useEffect(() => {
-    refresh(targets)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    refresh(targets);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 }

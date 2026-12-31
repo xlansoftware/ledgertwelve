@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence } from "framer-motion";
 import { DoneComponent } from "./DoneComponent";
 
@@ -19,25 +12,20 @@ type SuccessOverlayContextType = {
   showSuccess: (options?: ShowSuccessOptions) => Promise<void>;
 };
 
-const SuccessOverlayContext = createContext<
-  SuccessOverlayContextType | undefined
->(undefined);
+const SuccessOverlayContext = createContext<SuccessOverlayContextType | undefined>(undefined);
 
 export function SuccessOverlayProvider({ children }: { children: ReactNode }) {
   const [visible, setVisible] = useState(false);
   const resolveRef = useRef<(() => void) | null>(null);
   const [options, setOptions] = useState<ShowSuccessOptions>({});
 
-  const showSuccess = useCallback(
-    (opts?: ShowSuccessOptions): Promise<void> => {
-      return new Promise((resolve) => {
-        resolveRef.current = resolve;
-        setOptions(opts || {});
-        setVisible(true);
-      });
-    },
-    []
-  );
+  const showSuccess = useCallback((opts?: ShowSuccessOptions): Promise<void> => {
+    return new Promise((resolve) => {
+      resolveRef.current = resolve;
+      setOptions(opts || {});
+      setVisible(true);
+    });
+  }, []);
 
   const handleComplete = useCallback(() => {
     setVisible(false);
@@ -64,18 +52,16 @@ export function SuccessOverlayProvider({ children }: { children: ReactNode }) {
   );
 }
 
-const isTest = import.meta.env.MODE === 'test';
+const isTest = import.meta.env.MODE === "test";
 
-// eslint-disable-next-line react-refresh/only-export-components
+// oxlint-disable-next-line react-refresh/only-export-components
 export function useSuccessOverlay(): SuccessOverlayContextType {
   const context = useContext(SuccessOverlayContext);
   if (!context) {
     if (isTest) {
-      return { showSuccess: () => new Promise((resolve) => setTimeout(resolve, 1)) }
+      return { showSuccess: () => new Promise((resolve) => setTimeout(resolve, 1)) };
     }
-    throw new Error(
-      "useSuccessOverlay must be used within a SuccessOverlayProvider"
-    );
+    throw new Error("useSuccessOverlay must be used within a SuccessOverlayProvider");
   }
   return context;
 }

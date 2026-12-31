@@ -2,20 +2,20 @@
 // EditBookPage — edit book metadata, view stats, close/reopen/delete
 // ---------------------------------------------------------------------------
 
-import { useEffect, useState, useRef } from "react"
-import { useParams, useNavigate } from "react-router-dom"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { useBooksStore } from "@/store"
-import { getFactory } from "@/features/offline"
-import type { BookStatsDto } from "@/types"
-import { toast } from "sonner"
-import { useConfirmDialog } from "@/components/common/dialog/ConfirmDialogContext"
-import CloseBookDialog from "./CloseBookDialog"
+import { useEffect, useState, useRef } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { useBooksStore } from "@/store";
+import { getFactory } from "@/features/offline";
+import type { BookStatsDto } from "@/types";
+import { toast } from "sonner";
+import { useConfirmDialog } from "@/components/common/dialog/ConfirmDialogContext";
+import CloseBookDialog from "./CloseBookDialog";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -28,9 +28,9 @@ function formatCurrency(amount: number, currency: string): string {
       currency: currency || "EUR",
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    }).format(amount)
+    }).format(amount);
   } catch {
-    return `${amount.toFixed(2)} ${currency || ""}`
+    return `${amount.toFixed(2)} ${currency || ""}`;
   }
 }
 
@@ -38,9 +38,9 @@ function formatDate(iso: string): string {
   try {
     return new Intl.DateTimeFormat(undefined, {
       dateStyle: "long",
-    }).format(new Date(iso))
+    }).format(new Date(iso));
   } catch {
-    return iso
+    return iso;
   }
 }
 
@@ -74,7 +74,7 @@ function PageSkeleton() {
         <Skeleton className="h-4 w-28" />
       </div>
     </div>
-  )
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -82,39 +82,39 @@ function PageSkeleton() {
 // ---------------------------------------------------------------------------
 
 export default function EditBookPage() {
-  const { bookId } = useParams<{ bookId: string }>()
-  const navigate = useNavigate()
-  const { confirm } = useConfirmDialog()
+  const { bookId } = useParams<{ bookId: string }>();
+  const navigate = useNavigate();
+  const { confirm } = useConfirmDialog();
 
   // Store state
-  const currentBook = useBooksStore((s) => s.currentBook)
-  const isLoadingBook = useBooksStore((s) => s.isLoading)
-  const fetchBookError = useBooksStore((s) => s.error)
-  const fetchBook = useBooksStore((s) => s.fetchBook)
-  const updateBookAction = useBooksStore((s) => s.updateBook)
-  const deleteBookAction = useBooksStore((s) => s.deleteBook)
-  const reopenBookAction = useBooksStore((s) => s.reopenBook)
-  const clearError = useBooksStore((s) => s.clearError)
+  const currentBook = useBooksStore((s) => s.currentBook);
+  const isLoadingBook = useBooksStore((s) => s.isLoading);
+  const fetchBookError = useBooksStore((s) => s.error);
+  const fetchBook = useBooksStore((s) => s.fetchBook);
+  const updateBookAction = useBooksStore((s) => s.updateBook);
+  const deleteBookAction = useBooksStore((s) => s.deleteBook);
+  const reopenBookAction = useBooksStore((s) => s.reopenBook);
+  const clearError = useBooksStore((s) => s.clearError);
 
   // Page-local state
-  const [name, setName] = useState("")
-  const [currency, setCurrency] = useState("")
-  const [stats, setStats] = useState<BookStatsDto | null>(null)
-  const [statsLoading, setStatsLoading] = useState(true)
-  const [saveError, setSaveError] = useState<string | null>(null)
-  const [isSaving, setIsSaving] = useState(false)
-  const [closeDialogOpen, setCloseDialogOpen] = useState(false)
+  const [name, setName] = useState("");
+  const [currency, setCurrency] = useState("");
+  const [stats, setStats] = useState<BookStatsDto | null>(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [closeDialogOpen, setCloseDialogOpen] = useState(false);
 
   // Track whether form has been initialized from fetched data
-  const formInitialized = useRef(false)
+  const formInitialized = useRef(false);
 
   // Fetch book and stats on mount
   useEffect(() => {
-    if (!bookId) return
-    clearError()
-    formInitialized.current = false
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStatsLoading(true)
+    if (!bookId) return;
+    clearError();
+    formInitialized.current = false;
+    // oxlint-disable-next-line react-hooks/set-state-in-effect
+    setStatsLoading(true);
 
     // Fetch book detail and stats in parallel
     const load = async () => {
@@ -122,112 +122,110 @@ export default function EditBookPage() {
         fetchBook(bookId).catch(() => {
           // Error is handled by store — nothing else to do
         }),
-        getFactory().books.getBookStats(bookId).then(setStats).catch(() => {
-          // Stats are non-critical — silently fail
-          setStats(null)
-        }),
-      ])
-      setStatsLoading(false)
-    }
-    load()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bookId, fetchBook, clearError])
+        getFactory()
+          .books.getBookStats(bookId)
+          .then(setStats)
+          .catch(() => {
+            // Stats are non-critical — silently fail
+            setStats(null);
+          }),
+      ]);
+      setStatsLoading(false);
+    };
+    load();
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookId, fetchBook, clearError]);
 
   // Pre-populate form when book data arrives
   useEffect(() => {
     if (currentBook && !formInitialized.current && !isLoadingBook) {
-      setName(currentBook.name)
-      setCurrency(currentBook.currency ?? "")
-      formInitialized.current = true
+      setName(currentBook.name);
+      setCurrency(currentBook.currency ?? "");
+      formInitialized.current = true;
     }
-  }, [currentBook, isLoadingBook])
+  }, [currentBook, isLoadingBook]);
 
   // Reset form initialization when bookId changes
   useEffect(() => {
-    formInitialized.current = false
-  }, [bookId])
+    formInitialized.current = false;
+  }, [bookId]);
 
   // --- Handlers ---
 
   const handleCancel = () => {
-    navigate("/books")
-  }
+    navigate("/books");
+  };
 
   const handleSave = async () => {
-    if (!bookId) return
-    setSaveError(null)
-    setIsSaving(true)
+    if (!bookId) return;
+    setSaveError(null);
+    setIsSaving(true);
 
     try {
       await updateBookAction(bookId, {
         name: name.trim(),
         currency: currency.trim() || undefined,
-      })
-      toast.success("Book updated")
-      navigate("/books")
+      });
+      toast.success("Book updated");
+      navigate("/books");
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Failed to update book"
-      setSaveError(message)
+      const message = err instanceof Error ? err.message : "Failed to update book";
+      setSaveError(message);
     } finally {
-      setIsSaving(false)
+      setIsSaving(false);
     }
-  }
+  };
 
   const handleReopen = () => {
-    if (!bookId) return
+    if (!bookId) return;
 
     confirm({
       title: `Reopen "${currentBook?.name}"?`,
-      description:
-        "Reopening this book will allow adding new transactions to it.",
+      description: "Reopening this book will allow adding new transactions to it.",
       confirmText: "Reopen",
       onConfirm: async () => {
         try {
-          await reopenBookAction(bookId)
-          toast.success(`Book "${currentBook?.name}" reopened`)
+          await reopenBookAction(bookId);
+          toast.success(`Book "${currentBook?.name}" reopened`);
         } catch (err: unknown) {
-          const message =
-            err instanceof Error ? err.message : "Failed to reopen book"
-          toast.error(message)
+          const message = err instanceof Error ? err.message : "Failed to reopen book";
+          toast.error(message);
         }
       },
-    })
-  }
+    });
+  };
 
   const handleDelete = () => {
-    if (!bookId) return
+    if (!bookId) return;
 
     confirm({
       title: `Delete "${currentBook?.name}"?`,
-      description:
-        "This action permanently deletes this book. It cannot be undone.",
+      description: "This action permanently deletes this book. It cannot be undone.",
       confirmText: "Delete",
       onConfirm: async () => {
         try {
-          await deleteBookAction(bookId)
-          toast.success(`Book "${currentBook?.name}" deleted`)
-          navigate("/books")
+          await deleteBookAction(bookId);
+          toast.success(`Book "${currentBook?.name}" deleted`);
+          navigate("/books");
         } catch (err: unknown) {
-          const message =
-            err instanceof Error ? err.message : "Failed to delete book"
-          toast.error(message)
+          const message = err instanceof Error ? err.message : "Failed to delete book";
+          toast.error(message);
         }
       },
-    })
-  }
+    });
+  };
 
   const handleCloseSuccess = () => {
     // Refresh the book detail to reflect the closed status
     if (bookId) {
-      fetchBook(bookId)
+      fetchBook(bookId);
     }
-  }
+  };
 
   // --- Render: loading state ---
 
   if (isLoadingBook) {
-    return <PageSkeleton />
+    return <PageSkeleton />;
   }
 
   // --- Render: fetch error (book not found, not visible) ---
@@ -236,9 +234,7 @@ export default function EditBookPage() {
     return (
       <div className="container mx-auto max-w-lg px-4 py-6">
         <div className="flex flex-col items-center gap-4 rounded-lg border border-destructive/20 bg-destructive/5 px-6 py-12 text-center">
-          <p className="text-lg font-medium text-destructive">
-            {fetchBookError}
-          </p>
+          <p className="text-lg font-medium text-destructive">{fetchBookError}</p>
           <p className="text-sm text-muted-foreground">
             The book you are looking for could not be loaded.
           </p>
@@ -247,15 +243,15 @@ export default function EditBookPage() {
           </Button>
         </div>
       </div>
-    )
+    );
   }
 
-  if (!currentBook) return null
+  if (!currentBook) return null;
 
   // --- Render: form ---
 
-  const isMainBook = currentBook.name === "Main"
-  const isOpen = currentBook.status === "open"
+  const isMainBook = currentBook.name === "Main";
+  const isOpen = currentBook.status === "open";
 
   return (
     <div className="container mx-auto max-w-lg px-4 py-6">
@@ -349,18 +345,14 @@ export default function EditBookPage() {
         <h2 className="text-lg font-medium">Status</h2>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Badge variant={isOpen ? "default" : "outline"}>
-              {isOpen ? "Open" : "Closed"}
-            </Badge>
+            <Badge variant={isOpen ? "default" : "outline"}>{isOpen ? "Open" : "Closed"}</Badge>
           </div>
           {isOpen ? (
             <Button
               variant="outline"
               onClick={() => setCloseDialogOpen(true)}
               disabled={isMainBook}
-              title={
-                isMainBook ? "Cannot close the Main book" : undefined
-              }
+              title={isMainBook ? "Cannot close the Main book" : undefined}
             >
               Close book
             </Button>
@@ -371,9 +363,7 @@ export default function EditBookPage() {
           )}
         </div>
         {isMainBook && isOpen && (
-          <p className="text-xs text-muted-foreground">
-            The Main book cannot be closed.
-          </p>
+          <p className="text-xs text-muted-foreground">The Main book cannot be closed.</p>
         )}
       </div>
 
@@ -395,9 +385,7 @@ export default function EditBookPage() {
           Delete book
         </Button>
         {isMainBook && (
-          <p className="text-xs text-muted-foreground">
-            The Main book cannot be deleted.
-          </p>
+          <p className="text-xs text-muted-foreground">The Main book cannot be deleted.</p>
         )}
       </div>
 
@@ -410,5 +398,5 @@ export default function EditBookPage() {
         onSuccess={handleCloseSuccess}
       />
     </div>
-  )
+  );
 }

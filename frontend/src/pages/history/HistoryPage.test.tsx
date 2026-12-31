@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 
 import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "vite-plus/test";
 import { MemoryRouter } from "react-router-dom";
 import { http, HttpResponse } from "msw";
 import { server } from "@/test-setup";
@@ -78,7 +78,11 @@ beforeEach(() => {
 describe("HistoryPage", () => {
   it("shows transactions once loaded", async () => {
     setCurrentBook();
-    render(<MemoryRouter><HistoryPage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <HistoryPage />
+      </MemoryRouter>,
+    );
 
     // Wait for transactions to appear
     await waitFor(() => {
@@ -95,7 +99,11 @@ describe("HistoryPage", () => {
 
   it("shows the transaction count in the header", async () => {
     setCurrentBook();
-    render(<MemoryRouter><HistoryPage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <HistoryPage />
+      </MemoryRouter>,
+    );
 
     await waitFor(() => {
       expect(screen.getByText(/\d+ transaction/)).toBeInTheDocument();
@@ -104,7 +112,11 @@ describe("HistoryPage", () => {
 
   it('shows "Show more…" button when hasMore is true', async () => {
     setCurrentBook();
-    render(<MemoryRouter><HistoryPage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <HistoryPage />
+      </MemoryRouter>,
+    );
 
     await waitFor(() => {
       expect(screen.getByTestId("load-more-button")).toBeInTheDocument();
@@ -115,7 +127,11 @@ describe("HistoryPage", () => {
 
   it("clicking Show more appends new transactions", async () => {
     setCurrentBook();
-    render(<MemoryRouter><HistoryPage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <HistoryPage />
+      </MemoryRouter>,
+    );
 
     // Wait for initial load
     await waitFor(() => {
@@ -149,7 +165,7 @@ describe("HistoryPage", () => {
         if (page === 1) {
           // First page — normal response
           const items = Array.from({ length: 50 }, (_, i) =>
-            makeTransactionDto(`tx_first_${i + 1}`)
+            makeTransactionDto(`tx_first_${i + 1}`),
           );
           return HttpResponse.json({
             data: items,
@@ -160,18 +176,22 @@ describe("HistoryPage", () => {
         // Stalled response for page 2+
         return responsePromise.then(() => {
           const items = Array.from({ length: 50 }, (_, i) =>
-            makeTransactionDto(`tx_page${page}_${i + 1}`)
+            makeTransactionDto(`tx_page${page}_${i + 1}`),
           );
           return HttpResponse.json({
             data: items,
             meta: { page, pageSize: 50, total: 100 },
           });
         }) as Promise<Response>;
-      })
+      }),
     );
 
     setCurrentBook();
-    render(<MemoryRouter><HistoryPage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <HistoryPage />
+      </MemoryRouter>,
+    );
 
     await waitFor(() => {
       expect(screen.getByTestId("load-more-button")).toBeInTheDocument();
@@ -202,17 +222,21 @@ describe("HistoryPage", () => {
     server.use(
       http.get("/api/v1/transactions", () => {
         const items = Array.from({ length: 3 }, (_, i) =>
-          makeTransactionDto(`tx_exhausted_${i + 1}`)
+          makeTransactionDto(`tx_exhausted_${i + 1}`),
         );
         return HttpResponse.json({
           data: items,
           meta: { page: 1, pageSize: 50, total: 3 },
         });
-      })
+      }),
     );
 
     setCurrentBook();
-    render(<MemoryRouter><HistoryPage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <HistoryPage />
+      </MemoryRouter>,
+    );
 
     await waitFor(() => {
       expect(screen.getByText(/All 3 transactions loaded/)).toBeInTheDocument();
@@ -232,7 +256,7 @@ describe("HistoryPage", () => {
 
         if (page === 1) {
           const items = Array.from({ length: 50 }, (_, i) =>
-            makeTransactionDto(`tx_fail_${i + 1}`)
+            makeTransactionDto(`tx_fail_${i + 1}`),
           );
           return HttpResponse.json({
             data: items,
@@ -245,17 +269,21 @@ describe("HistoryPage", () => {
         }
 
         const items = Array.from({ length: 50 }, (_, i) =>
-          makeTransactionDto(`tx_fail_p${page}_${i + 1}`)
+          makeTransactionDto(`tx_fail_p${page}_${i + 1}`),
         );
         return HttpResponse.json({
           data: items,
           meta: { page, pageSize: 50, total: 100 },
         });
-      })
+      }),
     );
 
     setCurrentBook();
-    render(<MemoryRouter><HistoryPage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <HistoryPage />
+      </MemoryRouter>,
+    );
 
     await waitFor(() => {
       expect(screen.getByTestId("load-more-button")).toBeInTheDocument();
@@ -272,9 +300,7 @@ describe("HistoryPage", () => {
       expect(screen.getByTestId("load-more-retry")).toBeInTheDocument();
     });
 
-    expect(screen.getByTestId("load-more-retry")).toHaveTextContent(
-      "Failed to load. Retry?"
-    );
+    expect(screen.getByTestId("load-more-retry")).toHaveTextContent("Failed to load. Retry?");
 
     // Existing transactions should still be visible
     const items = screen.getAllByTestId(/^Item:/);
@@ -294,7 +320,11 @@ describe("HistoryPage", () => {
 
   it("shows a Filter button with magnifying glass icon in the header", async () => {
     setCurrentBook();
-    render(<MemoryRouter><HistoryPage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <HistoryPage />
+      </MemoryRouter>,
+    );
 
     await waitFor(() => {
       expect(screen.getByText("Filter")).toBeInTheDocument();
@@ -306,7 +336,11 @@ describe("HistoryPage", () => {
 
   it("shows transaction count in the header", async () => {
     setCurrentBook();
-    render(<MemoryRouter><HistoryPage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <HistoryPage />
+      </MemoryRouter>,
+    );
 
     await waitFor(() => {
       expect(screen.getByTestId("transaction-count")).toBeInTheDocument();
@@ -317,7 +351,11 @@ describe("HistoryPage", () => {
 
   it("shows 'filtered' suffix when a filter is active", async () => {
     setCurrentBook();
-    render(<MemoryRouter><HistoryPage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <HistoryPage />
+      </MemoryRouter>,
+    );
 
     // Wait for initial load
     await waitFor(() => {
@@ -332,15 +370,17 @@ describe("HistoryPage", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByTestId("transaction-count")).toHaveTextContent(
-        /filtered/
-      );
+      expect(screen.getByTestId("transaction-count")).toHaveTextContent(/filtered/);
     });
   });
 
   it("shows 'transactions' (without 'filtered') when no filter is active", async () => {
     setCurrentBook();
-    render(<MemoryRouter><HistoryPage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <HistoryPage />
+      </MemoryRouter>,
+    );
 
     await waitFor(() => {
       expect(screen.getByTestId("transaction-count")).toBeInTheDocument();
@@ -353,7 +393,11 @@ describe("HistoryPage", () => {
 
   it("opens the filter dialog when clicking the Filter button", async () => {
     setCurrentBook();
-    render(<MemoryRouter><HistoryPage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <HistoryPage />
+      </MemoryRouter>,
+    );
 
     await waitFor(() => {
       expect(screen.getByText("Filter")).toBeInTheDocument();
