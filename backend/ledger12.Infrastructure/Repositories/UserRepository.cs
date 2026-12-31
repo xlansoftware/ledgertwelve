@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using ledger12.Application.Interfaces;
 using ledger12.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore.Query;
-using Microsoft.Build.Experimental.ProjectCache;
 
 namespace ledger12.Infrastructure.Repositories;
 
