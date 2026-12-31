@@ -9,19 +9,25 @@ Read this file fully before making any changes.
 
 **ledger12** is a financial ledger application with:
 - **Backend** — ASP.NET Core Web API, Clean Architecture, Entity Framework Core
-- **Frontend** — React 18, Vite, TypeScript, Vitest
+- **Frontend** — React 19, Vite, TypeScript, Vitest
+
+The API contract lives at the repository root in [`docs/API.md`](../docs/API.md).
 
 ```
 frontend/         # Vite + React + TS
-├── API.md
 └── src/
+    ├── features/     # domain features (auth, accounts, transactions, …)
     ├── pages/
     ├── services/
     ├── store/
     ├── hooks/
+    ├── routes/
+    ├── mocks/        # MSW handlers
+    ├── lib/
     ├── types/
-    └── components
+    └── components/
          ├── common/
+         ├── layout/
          └── ui/  # shadcn components
 ```
 
@@ -55,6 +61,8 @@ features/accounts/
 ```
 
 Do not place domain-specific code in shared folders.
+
+Existing domains are still partly organized under `src/pages/*` (e.g. `dashboard`, `login`, `shares`). New domain code must follow the feature-first layout; when working on an existing page, migrate it into `features/<domain>/` only if the task already requires touching that area.
 
 ---
 
@@ -217,13 +225,13 @@ npm run test
 
 - One component per file. File name matches the component name exactly.
 - Components are **function components** only — no class components.
-- All API calls go through `services/api.ts` (the Axios base instance) — never call `fetch` directly in a component.
+- All API calls go through `services/api.ts` (the `request` fetch wrapper) — never call `fetch` directly in a component.
 - Keep components free of business logic. Logic belongs in custom hooks or `features/<domain>/`.
 - Use `const` by default — `let` only when reassignment is necessary.
 - Tailwind only — no inline `style={{}}` beyond trivial cases.
 - Never store sensitive data (tokens, keys) in `localStorage` — use `httpOnly` cookies via the API.
-- Use Zustand to manage app state.
-- Never use Axios. Use fetch!
+- Use Zustand only for app state that must be shared across unrelated parts of the application (see State ownership).
+- Do not introduce Axios or another HTTP client — use the fetch-based `services/api.ts` wrapper.
 
 ### UI
 
@@ -255,9 +263,9 @@ npm run test
 
 #### Mocking
 - Mock handlers live in `src/mocks/handlers.ts`
-- Every endpoint in `API.md` should have a corresponding handler
+- Every endpoint in `docs/API.md` should have a corresponding handler
 - Do not add mock logic inside service/api files
-- MSW is only active in dev mode (`import.meta.env.DEV`)
+- MSW is only active in dev mode (`import.meta.env.DEV`) and can be disabled with `VITE_DISABLE_MSW=true` (used by `npm run dev:proxy`)
 
 ---
 
@@ -266,15 +274,15 @@ npm run test
 
 ### Source of truth
 
-`API.md` is the authoritative API contract between frontend and backend.
+`docs/API.md` is the authoritative API contract between frontend and backend.
 
 The frontend may be developed before the backend exists.
 
 When implementing new functionality:
 
-1. Check whether the required endpoint already exists in `API.md`.
+1. Check whether the required endpoint already exists in `docs/API.md`.
 2. If it exists, use it exactly as documented.
-3. If it does not exist, the agent may propose and add a new endpoint to `API.md`.
+3. If it does not exist, the agent may propose and add a new endpoint to `docs/API.md`.
 
 ---
 
@@ -297,7 +305,7 @@ Feature → API Contract → Mock Handler → UI → Backend Implementation
 
 The agent may:
 
-* Add endpoint definitions to `API.md`
+* Add endpoint definitions to `docs/API.md`
 * Add request/response DTOs
 * Add example payloads
 * Add corresponding MSW handlers
@@ -349,38 +357,20 @@ Response (201):
 
 ### Date range convention (from inclusive → to exclusive)
 
-When designing endpoints that accept date range parameters (`from`, `to`, `asOf`):
+The authoritative date range convention — including server-side implementation — is
+documented in [`docs/API.md`](../docs/API.md) under "Date range conventions".
+
+Summary:
 
 - **`from`** is always **inclusive** (`>=`).
 - **`to`** is always **exclusive** (`<`).
 - **`asOf`** is inclusive (end-of-day semantics: server adds one day internally and uses `<`).
 
-For **single-day queries**, the frontend sends `from = day` and `to = nextDay`:
+For **single-day queries**, send `from = day` and `to = nextDay` (e.g. `from=2026-01-20&to=2026-01-21`).
+For **month/range queries**, send `to` as the day after the last included day.
 
-```text
-# Get transactions for Jan 20
-from=2026-01-20&to=2026-01-21
-```
-
-For **month/range queries**, the frontend sends `to` as the day after the last included day:
-
-```text
-# Get transactions for all of January 2026
-from=2026-01-01&to=2026-02-01
-```
-
-#### Server-side implementation pattern
-
-```ts
-if (from) filtered = filtered.filter(tx => tx.dateTime >= fromDate)
-if (to)   filtered = filtered.filter(tx => tx.dateTime <  toDate)
-```
-
-#### Never
-
-- Use `T23:59:59[.999]Z` to make a date inclusive — use the exclusive `to` with `<` instead.
-- Use `<=` when comparing against a `to` parameter — always use `<`.
-- Mix hour/minute/second components into a date-only `to` value.
+Never use `T23:59:59[.999]Z` to make a date inclusive, never use `<=` against `to`, and
+never mix hour/minute/second components into a date-only `to` value.
 
 This convention applies to **all** endpoints: transaction lists, reports, exports, and book stats.
 
@@ -388,11 +378,11 @@ This convention applies to **all** endpoints: transaction lists, reports, export
 
 ### Mocking requirements
 
-Every endpoint documented in `API.md` must have a corresponding MSW handler.
+Every endpoint documented in `docs/API.md` must have a corresponding MSW handler.
 
 When a new endpoint is added:
 
-1. Update `API.md`
+1. Update `docs/API.md`
 2. Add MSW handler
 3. Add service method
 4. Update frontend types
@@ -407,11 +397,13 @@ Do not implement undocumented endpoints.
 
 Frontend development must not depend on backend implementation details.
 
-Do not inspect backend controllers, EF models, DTOs, or database schema to design APIs.
+Do not couple API design to backend internals (controllers, EF models, DTOs, database
+schema). You may read backend code when working on cross-cutting changes, but the
+contract must remain driven by frontend needs and `docs/API.md`.
 
-`API.md` is the contract.
+`docs/API.md` is the contract.
 
-The backend should later implement the contract defined in `API.md`.
+The backend implements the contract defined in `docs/API.md`.
 
 ---
 
@@ -425,7 +417,7 @@ Agents may modify existing endpoints when:
 
 When changing an existing endpoint:
 
-* Update `API.md`
+* Update `docs/API.md`
 * Update all MSW handlers
 * Update all affected TypeScript types
 * Update all affected services
@@ -474,9 +466,9 @@ Avoid:
 ## Things agents must never do
 
 - Never add npm packages without approval.
-- Never change API contracts without updating API.md.
-- Never implement an endpoint that is not documented in API.md.
-- Never allow API.md, MSW handlers, and TypeScript types to drift out of sync.
+- Never change API contracts without updating `docs/API.md`.
+- Never implement an endpoint that is not documented in `docs/API.md`.
+- Never allow `docs/API.md`, MSW handlers, and TypeScript types to drift out of sync.
 - Never disable TypeScript checks.
 - Never use `any`.
 - Never bypass linting by suppressing warnings without explanation.

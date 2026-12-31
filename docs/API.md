@@ -42,6 +42,7 @@ When implementing filter logic:
 ```
 if (from) tx.dateTime >= fromDate
 if (to)   tx.dateTime <  toDate
+if (asOf) tx.dateTime <  addDays(asOf, 1)   // end-of-day inclusive
 ```
 
 This principle applies uniformly across list endpoints, report endpoints, and export endpoints.

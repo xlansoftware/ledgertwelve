@@ -9,15 +9,20 @@ Read this file fully before making any changes.
 
 **ledger12** is a financial ledger application with:
 - **Backend** — ASP.NET Core Web API, Clean Architecture, Entity Framework Core
-- **Frontend** — React 18, Vite, TypeScript, Vitest
+- **Frontend** — React 19, Vite, TypeScript, Vitest
+
+The API contract lives at the repository root in [`docs/API.md`](../docs/API.md).
 
 ```
-└── backend/          # .NET solution (ledger12.sln)
-    ├── API.md
+└── backend/          # .NET solution (ledger12.slnx)
     ├── ledger12.API/
     ├── ledger12.Application/
     ├── ledger12.Domain/
-    └── ledger12.Infrastructure/
+    ├── ledger12.Infrastructure/
+    ├── ledger12.MigrateFromLedger11/
+    ├── ledger12.Tests/
+    ├── Directory.Packages.props
+    └── global.json
 ```
 
 ---
@@ -35,8 +40,8 @@ API → Infrastructure → Application → Domain
 | `ledger12.Domain` | nothing | anything |
 | `ledger12.Application` | Domain | Infrastructure, API |
 | `ledger12.Infrastructure` | Application, Domain | API |
-| `ledger12.API` | Application, Infrastructure | — |
-| `ledger12.Tests` | Application, Domain | Infrastructure, API |
+| `ledger12.API` | Application, Infrastructure (Infrastructure only for DI/composition) | — |
+| `ledger12.Tests` | Application, Domain, Infrastructure | API |
 
 **If a task would require breaking these rules, stop and ask for clarification.**
 
@@ -49,7 +54,9 @@ API contains:
 * filters
 * dependency injection
 
-API should contain no business logic.
+API should contain no business logic. API may reference Infrastructure only in the
+dependency-injection composition root (`Program.cs`); controllers must not depend on
+Infrastructure types directly.
 
 ### Domain layer
 
@@ -113,9 +120,9 @@ Infrastructure implements interfaces defined by Application.
 
 ### Source of truth
 
-`API.md` is the authoritative API contract.
+`docs/API.md` is the authoritative API contract.
 
-Backend development implements the contract documented in `API.md`.
+Backend development implements the contract documented in `docs/API.md`.
 
 ---
 
@@ -123,7 +130,7 @@ Backend development implements the contract documented in `API.md`.
 
 When implementing a feature:
 
-1. Read the endpoint specification in `API.md`.
+1. Read the endpoint specification in `docs/API.md`.
 2. Implement the documented route.
 3. Implement the documented request DTO.
 4. Implement the documented response DTO.
@@ -135,7 +142,7 @@ The backend should conform to the contract rather than redesign it.
 
 ### If the contract appears problematic
 
-If an endpoint in `API.md`:
+If an endpoint in `docs/API.md`:
 
 * violates domain rules
 * creates security concerns
@@ -148,7 +155,7 @@ Instead:
 
 1. Explain the issue.
 2. Propose an alternative contract.
-3. Request approval before modifying `API.md`.
+3. Request approval before modifying `docs/API.md`.
 
 ---
 
@@ -162,9 +169,10 @@ When implementing an endpoint:
 * validation rules
 * status codes
 
-must remain consistent with `API.md`.
+must remain consistent with `docs/API.md`.
 
-If implementation and documentation differ, update the documentation or request clarification.
+If implementation and documentation differ, request clarification and update the
+documentation only after approval.
 
 Never allow the implementation to drift from the documented contract.
 
@@ -221,8 +229,8 @@ cd backend && dotnet ef database update \
 
 ## API Implementation Rules
 
-* Implement endpoints exactly as documented in `API.md`.
-* Route names, payload shapes, and status codes come from `API.md`.
+* Implement endpoints exactly as documented in `docs/API.md`.
+* Route names, payload shapes, and status codes come from `docs/API.md`.
 * Do not rename endpoints during implementation.
 * Do not introduce undocumented fields into responses.
 * Do not remove documented fields from responses.
@@ -230,7 +238,7 @@ cd backend && dotnet ef database update \
 
 The backend implements the contract.
 
-The `API.md` defines the contract.
+The `docs/API.md` defines the contract.
 
 --- 
 
@@ -271,21 +279,19 @@ Avoid:
 - **Never delete migrations** — add a new migration instead.
 - **Never modify `AppDbContext` model without adding a migration.**
 - **Never change the solution's project references** without explicit instruction.
-- **Never add a NuGet or npm package** without stating what it's for and getting confirmation.
+- **Never add a NuGet package** without stating what it's for and getting confirmation.
 - **Never expose secrets** — check that `.gitignore` covers `appsettings.Development.json` and `.env` before committing.
 - **Never return raw `Exception` messages** to the frontend — only controlled error shapes.
 - **Never write business logic in a controller** — controllers only call services and return results.
 - **Never write SQL strings directly** — use EF Core LINQ queries or parameterized raw SQL via `FromSqlRaw`.
-
-* Never modify API contracts without updating `API.md`.
-* Never implement undocumented endpoints.
-* Never return Domain entities from controllers.
-* Never place business rules in controllers.
-* Never place business rules in EF configurations.
-* Never bypass validation.
-* Never access Infrastructure directly from API controllers.
-* Never duplicate an existing use case.
-* Never introduce circular project dependencies.
-* Never use `dynamic` when a typed model can be used.
+- **Never modify `docs/API.md` without approval** — request approval before changing the contract.
+- **Never implement undocumented endpoints.**
+- **Never return Domain entities from controllers.**
+- **Never place business rules in EF configurations.**
+- **Never bypass validation.**
+- **Never use Infrastructure types directly in API controllers** — Infrastructure may only be referenced for DI composition in `Program.cs`.
+- **Never duplicate an existing use case.**
+- **Never introduce circular project dependencies.**
+- **Never use `dynamic` when a typed model can be used.**
 
 

@@ -11,6 +11,9 @@ Read this file first.
 ```text
 ledgertwelve/
 ├── AGENTS.md
+├── docs/
+│   ├── API.md          # authoritative shared API contract
+│   └── agents/         # domain, issue-tracker, and triage conventions
 ├── frontend/
 │   └── AGENTS.md
 └── backend/
@@ -40,7 +43,7 @@ If the task affects:
 * frontend tests
 * frontend services
 * frontend mocks
-* API contract design (`API.md`)
+* API contract design (`docs/API.md`)
 
 Read and follow:
 
@@ -81,7 +84,7 @@ If a task affects both frontend and backend:
 The API contract is documented in:
 
 ```text
-frontend/API.md
+docs/API.md
 ```
 
 This file is the authoritative contract shared by frontend and backend.
@@ -98,14 +101,14 @@ Frontend agents may:
 
 When modifying the contract:
 
-* update `API.md`
+* update `docs/API.md`
 * update frontend types
 * update frontend services
 * update MSW handlers
 
 ### Backend responsibilities
 
-Backend agents implement the contract documented in `frontend/API.md`.
+Backend agents implement the contract documented in `docs/API.md`.
 
 Backend agents must not silently change:
 
@@ -114,7 +117,11 @@ Backend agents must not silently change:
 * status codes
 * response schemas
 
-If a contract change is necessary, update `API.md` and explain the reason.
+If a contract change is necessary, backend agents must not modify `docs/API.md` directly:
+
+1. Explain the issue.
+2. Propose an alternative contract.
+3. Request approval before modifying `docs/API.md`.
 
 ---
 
@@ -133,7 +140,7 @@ When changing behavior, update relevant documentation.
 
 Examples:
 
-* `API.md`
+* `docs/API.md`
 * README files
 * architecture documentation
 * setup instructions
