@@ -19,7 +19,7 @@ for (int i = 0; i < args.Length; i++)
     {
         Console.WriteLine("Usage: ledger12.MigrateFromLedger11 [options]");
         Console.WriteLine("  --connection-string <cs>  SQLite connection string (default: reads from appsettings.json)");
-        Console.WriteLine("  --data-dir <path>         Path to ledger11data directory (default: ./ledger11data)");
+        Console.WriteLine("  --data-dir <path>         Path to ledger11data directory (default: /ledger11data or LEDGER11DATADIR)");
         return;
     }
 }
